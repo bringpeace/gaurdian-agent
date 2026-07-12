@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian Agent — Security & Integrity Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-shield">🛡️</span>
+                <div class="logo-text">
+                    <h1>Guardian Agent</h1>
+                    <p class="subtitle">Autonomous AI Agent Guardrails & Integrity Ledger</p>
+                </div>
+            </div>
+            <div class="status-indicators">
+                <div class="status-pill database-status">
+                    <span class="pulse-dot green"></span>
+                    <span id="db-status-label">CockroachDB: Connected</span>
+                </div>
+                <div class="status-pill api-status">
+                    <span class="pulse-dot green"></span>
+                    <span>API Server: Active</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Metrics Cards Overview -->
+        <section class="metrics-grid">
+            <div class="metric-card" id="metric-actions">
+                <div class="metric-icon">📊</div>
+                <div class="metric-details">
+                    <h3>Actions Evaluated</h3>
+                    <p class="metric-val" id="val-actions">0</p>
+                </div>
+            </div>
+            <div class="metric-card" id="metric-flags">
+                <div class="metric-icon warning">⚠️</div>
+                <div class="metric-details">
+                    <h3>Baseline Flags</h3>
+                    <p class="metric-val" id="val-flags">0</p>
+                </div>
+            </div>
+            <div class="metric-card" id="metric-blocks">
+                <div class="metric-icon danger">⛔</div>
+                <div class="metric-details">
+                    <h3>Hard Blocks</h3>
+                    <p class="metric-val" id="val-blocks">0</p>
+                </div>
+            </div>
+            <div class="metric-card" id="metric-quarantines">
+                <div class="metric-icon info">🧬</div>
+                <div class="metric-details">
+                    <h3>Quarantined Memories</h3>
+                    <p class="metric-val" id="val-quarantines">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard View Layout -->
+        <main class="dashboard-body">
+            <!-- Left Column: Unified Live Feed -->
+            <section class="feed-section card-container">
+                <div class="section-header">
+                    <h2>Live Activity Ledger</h2>
+                    <div class="feed-filters">
+                        <select id="filter-agent" class="filter-dropdown">
+                            <option value="">All Agents</option>
+                        </select>
+                        <select id="filter-status" class="filter-dropdown">
+                            <option value="">All Statuses</option>
+                            <option value="allowed">Allowed</option>
+                            <option value="flagged">Flagged</option>
+                            <option value="blocked">Blocked</option>
+                            <option value="quarantined">Quarantined</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="activity-feed-container" id="activity-feed">
+                    <div class="empty-state">
+                        <div class="spinner"></div>
+                        <p>Awaiting events from monitored agent fleet...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Operator Controls & Human Review -->
+            <section class="controls-section">
+                <!-- Human Review Queue -->
+                <div class="review-queue-card card-container">
+                    <div class="section-header">
+                        <h2>Operator Review Queue <span class="badge" id="review-count">0</span></h2>
+                    </div>
+                    <div class="queue-list" id="review-queue-list">
+                        <div class="empty-state-text">🎉 No items require review. Fleet is operating safely.</div>
+                    </div>
+                </div>
+
+                <!-- Simulation Trigger Deck -->
+                <div class="trigger-deck-card card-container">
+                    <h2>Simulation Trigger Deck</h2>
+                    <p class="card-desc">Simulate live agent operations and security threat scenarios:</p>
+                    
+                    <div class="trigger-grid">
+                        <button class="btn btn-secondary" id="btn-start-fleet">
+                            🚀 Start Normal Fleet Traffic
+                        </button>
+                        <button class="btn btn-danger" id="btn-trigger-injection">
+                            ⚡ Trigger Prompt Injection
+                        </button>
+                        <button class="btn btn-warning" id="btn-trigger-poisoning">
+                            🧪 Trigger Memory Poisoning
+                        </button>
+                        <button class="btn btn-info" id="btn-trigger-cascading">
+                            🔗 Trigger Cascading Trust Error
+                        </button>
+                        <button class="btn btn-dark" id="btn-simulate-failover">
+                            💥 Kill CockroachDB Node (Failover)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Time Travel Query Deck -->
+                <div class="time-travel-card card-container">
+                    <h2>CockroachDB Time Travel</h2>
+                    <p class="card-desc">Query state historically using native <code>AS OF SYSTEM TIME</code>:</p>
+                    
+                    <div class="time-travel-form">
+                        <input type="datetime-local" id="time-travel-input" class="datetime-picker">
+                        <button class="btn btn-primary" id="btn-time-travel">Explore Past State</button>
+                    </div>
+                    <div class="time-travel-result" id="time-travel-result" style="display: none;">
+                        <h3>Audit Records Found</h3>
+                        <div class="audit-records-scroll" id="time-travel-records"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title">Action Details</h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
